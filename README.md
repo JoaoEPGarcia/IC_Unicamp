@@ -10,6 +10,7 @@ validadas contra cálculos analíticos (ground truth).
 
 ```
 IC_Unicamp/
+├── comparacao.qmd         # Tutorial bilíngue (Quarto): Python + R lado a lado
 ├── comparison_python.py   # Otimizações via Riskfolio-Lib + ground truth analítico
 ├── comparison_r.R         # Otimizações via RiskPortfolios + ground truth analítico
 ├── comparison_cross.py    # Comparação lado a lado Python vs. R
@@ -21,6 +22,68 @@ IC_Unicamp/
 │   └── r_results.csv      # Pesos e métricas de cada método (R)
 └── README.md
 ```
+
+---
+
+## Tutorial Quarto Bilíngue (`comparacao.qmd`)
+
+O arquivo **`comparacao.qmd`** é o produto principal: um tutorial em
+estilo Quarto que apresenta, para cada estratégia (GMVP, Tangency,
+ERC, IVP, MDP), a formulação matemática, a solução analítica, o código
+Python (Riskfolio-Lib) e o código R (RiskPortfolios) lado a lado, com
+tabelas comparativas dos pesos.
+
+### Pré-requisitos
+
+1. **Quarto** ≥ 1.4 — <https://quarto.org/docs/get-started/>
+2. **Python** ≥ 3.9 com:
+   ```bash
+   pip install riskfolio-lib numpy pandas scipy matplotlib
+   ```
+3. **R** ≥ 4.2 com:
+   ```r
+   install.packages(c("RiskPortfolios", "nloptr", "quadprog",
+                      "reticulate", "knitr", "kableExtra"))
+   ```
+
+### Engine único (knitr + reticulate)
+
+Quarto permite **apenas um engine por documento**. Para misturar
+chunks Python e R no mesmo `.qmd`, usamos o engine **`knitr`** com o
+pacote **`reticulate`**, que executa os blocos Python na mesma sessão
+e expõe as variáveis Python em R via `py$<nome>` (e vice-versa via
+`r.<nome>`). Essa é a forma canônica de produzir documentos
+verdadeiramente bilíngues no Quarto. O cabeçalho do `.qmd` declara:
+
+```yaml
+engine: knitr
+execute:
+  echo: true
+```
+
+### Renderizando
+
+```bash
+# HTML (padrão)
+quarto render comparacao.qmd
+
+# PDF (requer LaTeX — TinyTeX é recomendado: quarto install tinytex)
+quarto render comparacao.qmd --to pdf
+
+# Pré-visualização ao vivo (recompila a cada save)
+quarto preview comparacao.qmd
+```
+
+A saída padrão é `comparacao.html` no mesmo diretório.
+
+### Reprodutibilidade dos dados
+
+A matriz $\Sigma$ e o vetor $\mu$ são **hardcoded** dentro do
+`.qmd` — exatamente os mesmos valores são literais nos blocos Python
+e R, garantindo que as duas bibliotecas otimizem sobre os mesmos
+inputs. Os números foram gerados uma única vez com
+`np.random.seed(42)` e a fórmula
+$\Sigma = (A A^\top)/n + 0{,}01 \cdot I$.
 
 ---
 
