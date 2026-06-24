@@ -1,0 +1,5 @@
+riskfolio-lib
+numpy
+pandas
+matplotlib
+seaborn

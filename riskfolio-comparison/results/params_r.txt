@@ -1,0 +1,28 @@
+# Parameters — r/02_r_strategies.R
+# R R version 4.6.0 (2026-04-24 ucrt)
+# RiskPortfolios 2.1.7
+# HierPortfolios 1.0.2
+
+[data]
+returns  = data/returns.csv
+mu       = data/mu_sample.csv
+cov      = data/cov_sample.csv  (loaded directly, ddof=1 = R cov() default)
+
+[sanity check]
+max |cov(R) - cov_sample.csv| = 1.11e-16  (threshold 1e-8)
+
+[optimalPortfolio strategies]
+  MinVar  : type='minvol', constraint='lo'
+  ERC     : type='erc',    constraint='lo'
+  InvVol  : type='invvol'  (no constraint — invvol is naturally non-negative)
+  MeanVar : type='mv',     constraint='lo', gamma=2
+            Objective: minimize (gamma/2)*w'Sigma*w - mu'w
+            = maximize mu'w - (gamma/2)*w'Sigma*w
+            IDENTICAL to Python: obj='Utility', l=2
+            Solver: quadprog::solve.QP
+
+[HierPortfolios strategies]
+  HRP  : HRP_Portfolio(covar, linkage='single')
+  HERC : HERC_Portfolio(covar, linkage='ward')  -- internally uses ward.D2
+         optimal n_clusters (Gap index) = 3
+

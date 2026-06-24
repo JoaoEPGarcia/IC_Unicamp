@@ -1,0 +1,33 @@
+# Parameters — python/01_python_strategies.py
+# Riskfolio-Lib 7.3.0
+
+[data]
+returns  = data/returns.csv
+mu       = data/mu_sample.csv   (assigned manually to port.mu)
+cov      = data/cov_sample.csv  (assigned manually to port.cov, ddof=1)
+
+[Portfolio strategies]
+model    = Classic
+rm       = MV  (variance / standard deviation)
+rf       = 0
+
+  MinVar   : obj=MinRisk
+  ERC      : rp_optimization, b=None (equal risk budgets)
+  InvVol   : manual, w_i = (1/sigma_i) / sum(1/sigma_j)
+  MeanVar  : obj=Utility, l (gamma) = 2
+
+[HCPortfolio strategies]
+codependence = pearson
+rm           = MV
+rf           = 0
+method_cov   = hist  (ddof=1, matches cov_sample.csv to < 1e-8)
+
+  HRP  : model=HRP,  linkage=single, leaf_order=True
+  HERC : model=HERC, linkage=ward,   leaf_order=True
+
+[known bugs / workarounds]
+  Riskfolio-Lib 7.3.0 bug: HCPortfolio.optimization() passes linkage=,
+  upper_bound=, lower_bound= to _hierarchical_recursive_bisection() which
+  does not declare those params.  Monkey-patched via _patched_hrb() to
+  accept and drop **_kwargs.  With w_max=None / w_min=None (unconstrained
+  long-only) the dropped bounds are trivially 1.0/0.0 — result unaffected.
